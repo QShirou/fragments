@@ -16,5 +16,8 @@
   "bugs": {
     "url": "https://github.com/QShirou/fragments/issues"
   },
-  "homepage": "https://github.com/QShirou/fragments#readme"
+  "homepage": "https://github.com/QShirou/fragments#readme",
+  "devDependencies": {
+    "prettier": "3.9.6"
+  }
 }
