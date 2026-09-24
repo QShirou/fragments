@@ -4,7 +4,9 @@
   "description": "BTI545 Redo in Semester 7-BSD",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test:watch": "jest -c jest.config.js --runInBand --watch --",
+    "test": "jest -c jest.config.js --runInBand --",
+    "coverage": "jest -c jest.config.js --runInBand --coverage",
     "lint": "eslint \"./src/**/*.js\"",
     "start": "node src/index.js",
     "dev": "node --env-file=.env.debug --watch ./src/index.js",
@@ -25,6 +27,7 @@
     "@eslint/js": "^10.0.1",
     "eslint": "^10.10.0",
     "globals": "^17.12.0",
+    "jest": "^30.5.2",
     "prettier": "3.9.6"
   },
   "dependencies": {
