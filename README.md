@@ -29,3 +29,11 @@ BTI545 in Semester 7-BSD
 `curl.exe localhost:8080` - Returns a JSON health check response of your server.
 
 `curl -s localhost:8080 | jq` - Returns the JSON health check response of the server with formatted JSON thanks to jq.
+
+`npm test` - Runs all implemented unit tests. Specifying the specific test name will run only that test.
+
+`npm run coverage`- Generates test coverage report that outlines how much of the program is being ran.
+
+`pscp -i [key-pair.ppk] [source file] [destination]` - Copies the specified file to the destination provided. The `-i` flag indicates a key-pair file is included for authentication.
+
+`aws ec2 [stop/start-instances] --instance-ids [instance-id]` - Start/Stop ec2 instances using AWS CLI.
