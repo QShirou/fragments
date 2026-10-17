@@ -26,6 +26,11 @@ module.exports = async (req, res) => {
     return res.status(400).json(createErrorResponse(400, 'fragment body must be raw data'));
   }
 
+  logger.debug(
+    { type: parsedContentType.type, size: req.body.length },
+    'Processing fragment creation request'
+  );
+
   const fragment = new Fragment({
     ownerId: req.user,
     type: req.get('Content-Type'),
@@ -34,6 +39,11 @@ module.exports = async (req, res) => {
 
   const apiUrl = process.env.API_URL || `${req.protocol}://${req.headers.host}`;
   const location = new URL(`/v1/fragments/${fragment.id}`, apiUrl);
+
+  logger.info(
+    { fragmentId: fragment.id, type: fragment.mimeType, size: fragment.size, location },
+    'Created fragment'
+  );
 
   return res
     .status(201)

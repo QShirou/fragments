@@ -57,6 +57,8 @@ app.use((err, req, res, next) => {
   // If this is a server error, log something so we can see what's going on.
   if (status > 499) {
     logger.error({ err }, `Error processing request`);
+  } else {
+    logger.warn({ err, status }, 'Request could not be processed');
   }
 
   res.status(status).json({

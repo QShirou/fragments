@@ -1,6 +1,7 @@
 const express = require('express');
 const contentType = require('content-type');
 const { Fragment } = require('../../model/fragment');
+const logger = require('../../logger');
 
 const router = express.Router();
 
@@ -11,7 +12,9 @@ const rawBody = () =>
     type: (req) => {
       try {
         const { type } = contentType.parse(req);
-        return Fragment.isSupportedType(type);
+        const supported = Fragment.isSupportedType(type);
+        logger.debug({ type, supported }, 'Checked fragment request Content-Type');
+        return supported;
       } catch {
         return false;
       }
