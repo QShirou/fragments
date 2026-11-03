@@ -28,7 +28,6 @@ WORKDIR /app
 # install dependencies from the dependencies stage and copy them to /app/node_modules. Practice #2
 COPY --from=dependencies /app/node_modules ./node_modules
 COPY package.json package-lock.json ./
-RUN npm install
 
 # Copy src to /app/src/
 COPY ./src ./src
