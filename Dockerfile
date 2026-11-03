@@ -1,5 +1,12 @@
-# using node version 22.19.0
-FROM node:22.19.0
+# Dockerfile for Fragments microservice
+
+# Multi stage build dependencies and runtime stages. Practice #1
+FROM node:22.19.0 AS dependencies
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev
+
+FROM node:22.19.0 AS runtime
 
 LABEL maintainer="Rianna Bellamy <rbellamy2@myseneca.ca>"
 LABEL description="Fragments node.js microservice"
@@ -18,12 +25,9 @@ ENV NPM_CONFIG_COLOR=false
 # Use /app as our working directory
 WORKDIR /app
 
-# Option 3: explicit filenames - Copy the package.json and package-lock.json
-# files into the working dir (/app), using full paths and multiple source
-# files.  All of the files will be copied into the working dir `./app`
+# install dependencies from the dependencies stage and copy them to /app/node_modules. Practice #2
+COPY --from=dependencies /app/node_modules ./node_modules
 COPY package.json package-lock.json ./
-
-# Install node dependencies defined in package-lock.json
 RUN npm install
 
 # Copy src to /app/src/
@@ -37,3 +41,7 @@ CMD npm start
 
 # We run our service on port 8080
 EXPOSE 8080
+
+# Healthcheck to ensure container is running and healthy. Practice #3
+HEALTHCHECK --interval=3m --timeout=30s --retries=3 \
+  CMD curl -f http://localhost:8080/health || exit 1
