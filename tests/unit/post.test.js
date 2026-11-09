@@ -1,5 +1,6 @@
 const request = require('supertest');
 const app = require('../../src/app');
+const hash = require('../../src/hash');
 const { Fragment } = require('../../src/model/fragment');
 
 const username = 'test-user1@fragments-testing.com';
@@ -54,7 +55,7 @@ describe('POST /v1/fragments', () => {
     expect(response.statusCode).toBe(201);
     expect(response.body.status).toBe('ok');
     expect(response.body.fragment).toMatchObject({
-      ownerId: username,
+      ownerId: hash(username),
       type: 'text/plain; charset=utf-8',
       size: data.length,
     });
@@ -62,7 +63,7 @@ describe('POST /v1/fragments', () => {
       `http://localhost:8080/v1/fragments/${response.body.fragment.id}`
     );
 
-    const saved = await Fragment.byId(username, response.body.fragment.id);
+    const saved = await Fragment.byId(hash(username), response.body.fragment.id);
     expect(await saved.getData()).toEqual(data);
   });
 
@@ -92,7 +93,7 @@ describe('POST /v1/fragments', () => {
     expect(response.body.fragment.type).toBe('text/plain');
     expect(response.body.fragment.size).toBe(data.length);
 
-    const saved = await Fragment.byId(username, response.body.fragment.id);
+    const saved = await Fragment.byId(hash(username), response.body.fragment.id);
     expect(await saved.getData()).toEqual(data);
   });
 });
