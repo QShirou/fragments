@@ -6,12 +6,10 @@ const { createSuccessResponse, createErrorResponse } = require('../../response')
 module.exports = async (req, res) => {
   let parsedContentType;
   try {
-    parsedContentType = contentType.parse(req);
+    parsedContentType = contentType.parse(req.headers['content-type']); // allows us to parse the content-type header for any version
   } catch (err) {
     logger.warn({ err }, 'Invalid or missing Content-Type for fragment');
-    return res
-      .status(400)
-      .json(createErrorResponse(400, 'invalid or missing Content-Type header'));
+    return res.status(400).json(createErrorResponse(400, 'invalid or missing Content-Type header'));
   }
 
   if (!Fragment.isSupportedType(parsedContentType.type)) {
@@ -22,7 +20,10 @@ module.exports = async (req, res) => {
   }
 
   if (!Buffer.isBuffer(req.body)) {
-    logger.warn({ type: parsedContentType.type }, 'Fragment request body was not parsed as a Buffer');
+    logger.warn(
+      { type: parsedContentType.type },
+      'Fragment request body was not parsed as a Buffer'
+    );
     return res.status(400).json(createErrorResponse(400, 'fragment body must be raw data'));
   }
 
@@ -45,8 +46,5 @@ module.exports = async (req, res) => {
     'Created fragment'
   );
 
-  return res
-    .status(201)
-    .location(location.toString())
-    .json(createSuccessResponse({ fragment }));
+  return res.status(201).location(location.toString()).json(createSuccessResponse({ fragment }));
 };

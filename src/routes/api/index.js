@@ -11,7 +11,7 @@ const rawBody = () =>
     limit: '5mb',
     type: (req) => {
       try {
-        const { type } = contentType.parse(req);
+        const { type } = contentType.parse(req.headers['content-type']); // allows us to parse the content-type header for any version
         const supported = Fragment.isSupportedType(type);
         logger.debug({ type, supported }, 'Checked fragment request Content-Type');
         return supported;

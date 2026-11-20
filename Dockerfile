@@ -43,4 +43,4 @@ EXPOSE 8080
 
 # Healthcheck to ensure container is running and healthy. Practice #3
 HEALTHCHECK --interval=3m --timeout=30s --retries=3 \
-  CMD curl -f http://localhost:8080/health || exit 1
+  CMD curl -f http://localhost:8080 || exit 1
