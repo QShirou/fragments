@@ -23,8 +23,8 @@ describe('POST /v1/fragments', () => {
     const response = await request(app)
       .post('/v1/fragments')
       .auth(username, password)
-      .set('Content-Type', 'application/json')
-      .send('{"message":"hello"}');
+      .set('Content-Type', 'application/msword')
+      .send('hello');
 
     expect(response.statusCode).toBe(415);
     expect(response.body.status).toBe('error');
@@ -96,4 +96,23 @@ describe('POST /v1/fragments', () => {
     const saved = await Fragment.byId(hash(username), response.body.fragment.id);
     expect(await saved.getData()).toEqual(data);
   });
+
+  test.each(['text/markdown', 'text/html', 'text/csv', 'application/json'])(
+    '%s fragments are saved as raw data',
+    async (type) => {
+      const data = '{"message":"fragment data"}';
+      const response = await request(app)
+        .post('/v1/fragments')
+        .auth(username, password)
+        .set('Content-Type', type)
+        .send(data);
+
+      expect(response.statusCode).toBe(201);
+      expect(response.body.fragment.type).toBe(type);
+      expect(response.body.fragment.size).toBe(Buffer.byteLength(data));
+
+      const saved = await Fragment.byId(hash(username), response.body.fragment.id);
+      expect(await saved.getData()).toEqual(Buffer.from(data));
+    }
+  );
 });
