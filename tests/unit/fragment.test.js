@@ -6,17 +6,10 @@ const wait = async (ms = 50) => new Promise((resolve) => setTimeout(resolve, ms)
 
 const validTypes = [
   `text/plain`,
-  /*
-   Currently, only text/plain is supported. Others will be added later.
-
   `text/markdown`,
   `text/html`,
+  `text/csv`,
   `application/json`,
-  `image/png`,
-  `image/jpeg`,
-  `image/webp`,
-  `image/gif`,
-  */
 ];
 
 describe('Fragment class', () => {
@@ -118,9 +111,11 @@ describe('Fragment class', () => {
   });
 
   describe('isSupportedType()', () => {
-    test('common text types are supported, with and without charset', () => {
-      expect(Fragment.isSupportedType('text/plain')).toBe(true);
-      expect(Fragment.isSupportedType('text/plain; charset=utf-8')).toBe(true);
+    test('supported types are accepted, with and without charset', () => {
+      validTypes.forEach((type) => {
+        expect(Fragment.isSupportedType(type)).toBe(true);
+        expect(Fragment.isSupportedType(`${type}; charset=utf-8`)).toBe(true);
+      });
     });
 
     test('other types are not supported', () => {

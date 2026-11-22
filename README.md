@@ -2,6 +2,18 @@
 
 BTI545 in Semester 7-BSD
 
+## Supported fragment types
+
+`POST /v1/fragments` accepts raw fragment data with these `Content-Type` values:
+
+- `text/plain`
+- `text/markdown`
+- `text/html`
+- `text/csv`
+- `application/json`
+
+Fragment bytes are stored as sent, and the supplied content type is retained in the fragment metadata.
+
 `npm init` - Initalize as an npm project, will add a `package.json`* file
 
 ***Always remember to add author and repository information**

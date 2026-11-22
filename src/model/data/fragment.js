@@ -14,6 +14,14 @@ const {
   deleteFragment,
 } = require('./index');
 
+const SUPPORTED_TYPES = [
+  'text/plain',
+  'text/markdown',
+  'text/html',
+  'text/csv',
+  'application/json',
+];
+
 class Fragment {
   constructor({ id, ownerId, created, updated, type, size = 0 }) {
     if (!ownerId) {
@@ -154,7 +162,7 @@ class Fragment {
 
     try {
       const { type } = contentType.parse(value);
-      return type === 'text/plain';
+      return SUPPORTED_TYPES.includes(type.toLowerCase());
     } catch {
       return false;
     }
