@@ -41,6 +41,7 @@
     "http-auth": "^4.2.1",
     "http-auth-passport": "^1.0.7",
     "jq": "^1.7.2",
+    "markdown-it": "^15.0.3",
     "passport": "^0.7.0",
     "passport-http-bearer": "^1.0.1",
     "pino": "^10.3.1",

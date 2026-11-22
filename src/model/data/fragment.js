@@ -147,7 +147,8 @@ class Fragment {
    * @returns {Array<string>} list of supported mime types
    */
   get formats() {
-    return this.isText ? ['text/plain'] : [];
+    if (this.mimeType === 'text/markdown') return ['text/markdown', 'text/html'];
+    return [this.mimeType];
   }
 
   /**

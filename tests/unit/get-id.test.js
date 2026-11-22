@@ -31,6 +31,21 @@ describe('GET /v1/fragments/:id', () => {
     expect(response.text).toBe(data.toString());
   });
 
+  test('converts markdown to HTML when Accept is text/html', async () => {
+    const post = await request(app)
+      .post('/v1/fragments')
+      .auth(username, password)
+      .set('Content-Type', 'text/markdown')
+      .send('# Hello');
+    const res = await request(app)
+      .get(`/v1/fragments/${post.body.fragment.id}`)
+      .auth(username, password)
+      .set('Accept', 'text/html');
+    expect(res.statusCode).toBe(200);
+    expect(res.headers['content-type']).toMatch(/^text\/html/);
+    expect(res.text).toContain('<h1>Hello</h1>');
+  });
+
   test('returns 404 when the fragment does not exist', async () => {
     const response = await request(app)
       .get('/v1/fragments/missing-fragment-id')
