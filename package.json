@@ -6,6 +6,7 @@
   "scripts": {
     "test:watch": "jest -c jest.config.js --runInBand --watch --",
     "test": "jest -c jest.config.js --runInBand --",
+    "test:integration": "hurl --test --glob \"tests/integration/**/*.hurl\"",
     "coverage": "jest -c jest.config.js --runInBand --coverage",
     "lint": "eslint \"./src/**/*.js\"",
     "start": "node src/index.js",
@@ -25,6 +26,7 @@
   "homepage": "https://github.com/QShirou/fragments#readme",
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@orangeopensource/hurl": "^8.1.0",
     "eslint": "^10.10.0",
     "globals": "^17.12.0",
     "jest": "^30.5.2",

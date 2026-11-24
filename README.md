@@ -2,7 +2,7 @@
 
 BTI545 in Semester 7-BSD
 
-## Supported fragment types
+## Supported fragment types as of Version 0.7.1
 
 `POST /v1/fragments` accepts raw fragment data with these `Content-Type` values:
 

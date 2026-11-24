@@ -69,6 +69,8 @@ web_modules/
 .env
 .env.*
 !.env.example
+env.cognito
+env.basic-auth
 
 # parcel-bundler cache (https://parceljs.org/)
 .cache
