@@ -39,7 +39,7 @@ jobs:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           # Hard-code our region, which isn't a secret, and won't change
-          aws-region: us-east-1
+          aws-region: us-east-2
 
       # Login to our ECR repository using the configured credentials
       - name: Login to Amazon ECR
