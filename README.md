@@ -1,51 +1,82 @@
-# fragments
+# Fragments Microservice
 
-BTI545 in Semester 7-BSD
+Fragments is a Node.js/Express microservice for storing and managing small, user-owned pieces of data called **fragments**. It exposes a versioned HTTP REST API so client applications can create, list, retrieve, inspect, and delete fragments. Fragment content is stored as raw bytes, while metadata—such as the fragment ID, owner, content type, size, and timestamps—is stored separately.
 
-## Supported fragment types as of Version 0.7.1
+The service is built for AWS: Amazon Cognito verifies user JWTs, DynamoDB stores fragment metadata, and Amazon S3 stores fragment data. The application is packaged with Docker and can be run locally with Docker Compose using local AWS-compatible services. The repository also includes a GitHub Actions release workflow that builds and publishes the container image to Amazon ECR for AWS deployment.
 
-`POST /v1/fragments` accepts raw fragment data with these `Content-Type` values:
+## Features
 
-- `text/plain`
-- `text/markdown`
-- `text/html`
-- `text/csv`
-- `application/json`
+- Versioned API endpoints under `/v1` with an unauthenticated health check at `/`.
+- Authenticated, owner-scoped fragment operations. Cognito bearer tokens are used for production authentication; HTTP Basic authentication is available for non-production development and testing.
+- Fragment metadata stored in DynamoDB and original data stored in S3.
+- Supported request content types: `text/plain`, `text/markdown`, `text/html`, `text/csv`, and `application/json`.
+- Content negotiation on fragment retrieval. Markdown can be converted to HTML when requested; otherwise, supported fragment data is returned in its original format. Conversions are generated for the response and do not replace the stored data.
+- Docker image build and local multi-service development setup.
 
-Fragment bytes are stored as sent, and the supplied content type is retained in the fragment metadata.
+> **Implementation note:** This README describes the functionality currently present in this repository. The current API includes create, list, retrieve, metadata, and delete operations. Image formats and fragment updates described in broader project specifications are not currently implemented here.
 
-`npm init` - Initalize as an npm project, will add a `package.json`* file
+## API at a glance
 
-***Always remember to add author and repository information**
+All `/v1/fragments` endpoints require authentication.
 
-`npm install` - Validates the `package.json` file and fixes any errors it will generate
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `POST` | `/v1/fragments` | Create a fragment by sending its raw data and `Content-Type`. |
+| `GET` | `/v1/fragments` | List the authenticated user's fragment IDs. Use `?expand=1` to include metadata. |
+| `GET` | `/v1/fragments/:id` | Retrieve fragment data. The `Accept` header can request Markdown as HTML. |
+| `GET` | `/v1/fragments/:id/metadata` | Retrieve a fragment's metadata. |
+| `DELETE` | `/v1/fragments/:id` | Delete a fragment and its stored data. |
+| `GET` | `/` | Check service health; no authentication required. |
 
-`git add` - Adds files to be staged for commit*
+## Run locally with Docker Compose
 
-***Always specify what files to add to be staged instead of staging all the files in the project folder, especially for larger projects to avoid staging something you don't want added.**
+Docker Compose starts the Fragments API, DynamoDB Local, and MiniStack (used locally for S3).
 
-`git status` - Check the status of all changed files to see whether changes have been staged, which files are ready for commits, and whether the branch is up to date with the remote repo.
+1. Start the services:
 
-`git commit` - Commit all staged files. Adding the `-m` flag allows you to add an inline commit message. Always commit with a message.
+   ```sh
+   docker compose up --build -d
+   ```
 
-`git push` - Upload changes from local repository to the remote repository.
+2. Create the local S3 bucket and DynamoDB table. Run this from the repository root; the script expects the Compose services to be running and the AWS CLI to be installed:
 
-`npm install --save-dev --save-exact prettier` - Install Prettier to format code when the file is saved. The `--save-dev` flag instructs npm to install to the _devDependencies_ section of the `package.json` file. The `---save-exact` flag instructs npm to install a specific version of the package and prevents automatic updates to newer versions, which prevents unexpected behaviour. Prettier should always be installed with an exact version.
+   ```sh
+   sh scripts/local-aws-setup.sh
+   ```
 
-`npm init @eslint/config@latest` - Will prompt the ESLint installation dialogue.
+3. Check that the API is responding:
 
-`npm run lint` - Runs eslint on the current document to confirm no errors
+   ```sh
+   curl http://localhost:8080/
+   ```
 
-`node src/server.js` - Starts the express server
+The API is available at `http://localhost:8080`. In this Compose setup, non-production HTTP Basic authentication is configured with the repository's `tests/.htpasswd` file. To stop the local services, run `docker compose down`.
 
-`curl.exe localhost:8080` - Returns a JSON health check response of your server.
+## Development commands
 
-`curl -s localhost:8080 | jq` - Returns the JSON health check response of the server with formatted JSON thanks to jq.
+Use Node.js 22 or later and npm for local development and tests.
 
-`npm test` - Runs all implemented unit tests. Specifying the specific test name will run only that test.
+```sh
+npm ci
+npm start
+```
 
-`npm run coverage`- Generates test coverage report that outlines how much of the program is being ran.
+The server requires environment configuration for authentication and AWS storage. For local development, Docker Compose provides the local AWS-compatible endpoints and environment settings.
 
-`pscp -i [key-pair.ppk] [source file] [destination]` - Copies the specified file to the destination provided. The `-i` flag indicates a key-pair file is included for authentication.
+```sh
+npm test                 # Unit tests
+npm run test:integration # Hurl integration tests
+npm run coverage         # Unit-test coverage report
+npm run lint             # ESLint checks
+```
 
-`aws ec2 [stop/start-instances] --instance-ids [instance-id]` - Start/Stop ec2 instances using AWS CLI.
+## AWS deployment
+
+The service integrates with:
+
+- **Amazon Cognito** for bearer-token/JWT verification.
+- **Amazon DynamoDB** for per-user fragment metadata.
+- **Amazon S3** for fragment bytes.
+- **Amazon ECR** as the container image registry used by the GitHub Actions release workflow. The container can be run as an AWS-hosted service, such as on EC2.
+
+AWS resource names and authentication settings are supplied through environment variables; credentials should be provided securely through the deployment environment, not committed to the repository.
