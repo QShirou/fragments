@@ -4,7 +4,7 @@
 const MarkdownIt = require('markdown-it');
 const { convert: htmlToText } = require('html-to-text');
 const { parse: parseCsv } = require('csv-parse/sync');
-const YAML = require('yaml');
+const YAML = require('js-yaml');
 const sharp = require('sharp');
 
 // Markdown rendering is shared across all Markdown fragments.
