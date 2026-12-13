@@ -1,6 +1,7 @@
 const contentType = require('content-type');
 const { Fragment } = require('../../model/fragment');
 const logger = require('../../logger');
+const invalidContentType = require('../../validate-data');
 const { createSuccessResponse, createErrorResponse } = require('../../response');
 
 module.exports = async (req, res) => {
@@ -19,12 +20,15 @@ module.exports = async (req, res) => {
       .json(createErrorResponse(415, `unsupported Content-Type: ${parsedContentType.type}`));
   }
 
-  if (!Buffer.isBuffer(req.body)) {
-    logger.warn(
-      { type: parsedContentType.type },
-      'Fragment request body was not parsed as a Buffer'
-    );
-    return res.status(400).json(createErrorResponse(400, 'fragment body must be raw data'));
+  if (!Buffer.isBuffer(req.body) || req.body.length === 0) {
+    logger.warn({ type: parsedContentType.type }, 'Fragment request body was missing or empty');
+    return res.status(400).json(createErrorResponse(400, 'fragment body cannot be empty'));
+  }
+
+  const invalid = await invalidContentType(parsedContentType.type, req.body);
+  if (invalid) {
+    logger.warn({ type: parsedContentType.type }, invalid);
+    return res.status(400).json(createErrorResponse(400, invalid));
   }
 
   let fragment;

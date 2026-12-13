@@ -10,6 +10,12 @@ const validTypes = [
   `text/html`,
   `text/csv`,
   `application/json`,
+  `application/yaml`,
+  `image/png`,
+  `image/jpeg`,
+  `image/webp`,
+  `image/avif`,
+  `image/gif`,
 ];
 
 describe('Fragment class', () => {
@@ -154,13 +160,41 @@ describe('Fragment class', () => {
     });
   });
 
+  // Formats now includes all the formats that a fragment can be converted to, including its own type.
   describe('formats', () => {
-    test('formats returns the expected result for plain text', () => {
+    const imageTypes = ['image/png', 'image/jpeg', 'image/webp', 'image/gif', 'image/avif'];
+
+    test.each([
+      ['text/plain', []],
+      ['text/markdown', ['text/html', 'text/plain']],
+      ['text/html', ['text/plain']],
+      ['text/csv', ['text/plain', 'application/json']],
+      ['application/json', ['application/yaml', 'text/plain']],
+      ['application/yaml', ['text/plain']],
+      ['image/png', imageTypes],
+      ['image/jpeg', imageTypes],
+      ['image/webp', imageTypes],
+      ['image/avif', imageTypes],
+      ['image/gif', imageTypes],
+    ])('formats for %s lists the types it can be converted to', (type, expected) => {
+      const fragment = new Fragment({ ownerId: '1234', type, size: 0 });
+
+      expect([...fragment.formats].sort()).toEqual([...expected].sort());
+    });
+
+    test('formats ignores the charset parameter', () => {
       const fragment = new Fragment({
         ownerId: '1234',
-        type: 'text/plain; charset=utf-8',
+        type: 'text/markdown; charset=utf-8',
         size: 0,
       });
+
+      expect([...fragment.formats].sort()).toEqual(['text/html', 'text/plain']);
+    });
+
+    test('formats is case-insensitive about the media type', () => {
+      const fragment = new Fragment({ ownerId: '1234', type: 'Text/HTML', size: 0 });
+
       expect(fragment.formats).toEqual(['text/plain']);
     });
   });
