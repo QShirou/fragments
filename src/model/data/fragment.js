@@ -3,6 +3,7 @@
 const { randomUUID } = require('crypto');
 // Use https://www.npmjs.com/package/content-type to create/parse Content-Type headers
 const contentType = require('content-type');
+const { formatsFor } = require('./conversions');
 
 // Functions for working with fragment metadata/data using our DB
 const {
@@ -16,10 +17,17 @@ const {
 
 const SUPPORTED_TYPES = [
   'text/plain',
+  'text/plain; charset=utf-8',
   'text/markdown',
   'text/html',
   'text/csv',
   'application/json',
+  'application/yaml',
+  'image/png',
+  'image/jpeg',
+  'image/webp',
+  'image/avif',
+  'image/gif',
 ];
 
 class Fragment {
@@ -147,8 +155,7 @@ class Fragment {
    * @returns {Array<string>} list of supported mime types
    */
   get formats() {
-    if (this.mimeType === 'text/markdown') return ['text/markdown', 'text/html'];
-    return [this.mimeType];
+    return formatsFor(this.mimeType);
   }
 
   /**
