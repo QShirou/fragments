@@ -27,5 +27,8 @@ router.get('/fragments/:id/metadata', require('./get-metadata.js'));
 router.post('/fragments', rawBody(), require('./post'));
 router.put('/fragments/:id', rawBody(), require('./put-id'));
 router.delete('/fragments/:id', require('./delete'));
+router.get('/fragments/:id/versions', require('./get-versions'));
+router.get('/fragments/:id/versions/:version', require('./get-version'));
+router.post('/fragments/:id/versions/:version/restore', require('./restore-version'));
 
 module.exports = router;

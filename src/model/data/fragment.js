@@ -5,6 +5,10 @@ const { randomUUID } = require('crypto');
 const contentType = require('content-type');
 const { formatsFor } = require('./conversions');
 
+// Set the maximum number of versions to keep for each fragment. Default is 10 if not set in environment variable.
+const MAX_VERSIONS = parseInt(process.env.MAX_FRAGMENT_VERSIONS, 10) || 10;
+const versionKey = (id, n) => `${id}.v${n}`;
+
 // Functions for working with fragment metadata/data using our DB
 const {
   readFragment,
@@ -13,6 +17,7 @@ const {
   writeFragmentData,
   listFragments,
   deleteFragment,
+  deleteFragmentData,
 } = require('./index');
 
 const SUPPORTED_TYPES = [
@@ -31,7 +36,7 @@ const SUPPORTED_TYPES = [
 ];
 
 class Fragment {
-  constructor({ id, ownerId, created, updated, type, size = 0 }) {
+  constructor({ id, ownerId, created, updated, type, size = 0, version = 1, versions = [] }) {
     if (!ownerId) {
       throw new Error('ownerId is required');
     }
@@ -55,6 +60,8 @@ class Fragment {
     this.updated = updated || now;
     this.type = type;
     this.size = size;
+    this.version = version;
+    this.versions = [...versions]; // copy, so instances never share one array
   }
 
   /**
@@ -160,20 +167,60 @@ class Fragment {
 
   /**
    * Returns true if we know how to work with this content type
-   * @param {string} value a Content-Type value (e.g., 'text/plain' or 'text/plain: charset=utf-8')
+   * @param {string} value the Content-Type value to check
    * @returns {boolean} true if we support this Content-Type (i.e., type/subtype)
    */
   static isSupportedType(value) {
-    if (typeof value !== 'string') {
-      return false;
-    }
-
     try {
       const { type } = contentType.parse(value);
       return SUPPORTED_TYPES.includes(type.toLowerCase());
     } catch {
       return false;
     }
+  }
+
+  /**
+   * Saves the current data as an archived version, then bumps the version number.
+   * @param {Buffer} [current] the current data, if the caller already has it
+   */
+  async archiveCurrent(current) {
+    const data = current ?? (await this.getData());
+    await writeFragmentData(this.ownerId, versionKey(this.id, this.version), data);
+    this.versions.push({ version: this.version, size: this.size, updated: this.updated });
+    this.version += 1;
+
+    while (this.versions.length > MAX_VERSIONS) {
+      const oldest = this.versions.shift();
+      await deleteFragmentData(this.ownerId, versionKey(this.id, oldest.version));
+    }
+  }
+
+  hasVersion(n) {
+    return n === this.version || this.versions.some((v) => v.version === n);
+  }
+
+  getVersionData(n) {
+    if (!this.hasVersion(n)) {
+      throw new Error(`version ${n} not found`);
+    }
+    return n === this.version
+      ? this.getData()
+      : readFragmentData(this.ownerId, versionKey(this.id, n));
+  }
+
+  listVersions() {
+    return [
+      ...this.versions.map((v) => ({ ...v, current: false })),
+      { version: this.version, size: this.size, updated: this.updated, current: true },
+    ];
+  }
+
+  /** Deletes every archived version's data, then the fragment itself. */
+  async deleteWithVersions() {
+    await Promise.all(
+      this.versions.map((v) => deleteFragmentData(this.ownerId, versionKey(this.id, v.version)))
+    );
+    await Fragment.delete(this.ownerId, this.id);
   }
 }
 

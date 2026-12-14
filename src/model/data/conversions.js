@@ -37,7 +37,7 @@ const TEXT_CONVERSIONS = {
   },
   'application/json': {
     'text/plain': (b) => text(b),
-    'application/yaml': (b) => YAML.stringify(JSON.parse(text(b))),
+    'application/yaml': (b) => YAML.dump(JSON.parse(text(b))),
   },
   'application/yaml': { 'text/plain': (b) => text(b) },
 };

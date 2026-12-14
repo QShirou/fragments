@@ -50,6 +50,11 @@ module.exports = async (req, res) => {
   }
 
   try {
+    const current = await fragment.getData();
+    if (!current.equals(req.body)) {
+      await fragment.archiveCurrent(current);
+    }
+
     await fragment.setData(req.body);
     logger.info(
       { id: fragment.id, type: fragment.mimeType, size: fragment.size },

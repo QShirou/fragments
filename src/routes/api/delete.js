@@ -12,7 +12,7 @@ module.exports = async (req, res) => {
   }
 
   try {
-    await Fragment.delete(req.user, fragment.id);
+    await fragment.deleteWithVersions();
     logger.info({ id: fragment.id }, 'Deleted fragment');
     return res.status(204).end();
   } catch (err) {

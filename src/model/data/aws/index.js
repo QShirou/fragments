@@ -187,9 +187,26 @@ async function deleteFragment(ownerId, id) {
   }
 }
 
+// Delete only a fragment's data from S3 (used for archived versions). Returns a Promise
+async function deleteFragmentData(ownerId, id) {
+  const params = {
+    Bucket: process.env.AWS_S3_BUCKET_NAME,
+    Key: `${ownerId}/${id}`,
+  };
+
+  try {
+    await s3Client.send(new DeleteObjectCommand(params));
+  } catch (err) {
+    const { Bucket, Key } = params;
+    logger.error({ err, Bucket, Key }, 'Error deleting fragment data from S3');
+    throw new Error('unable to delete fragment data', { cause: err });
+  }
+}
+
 module.exports.listFragments = listFragments;
 module.exports.writeFragment = writeFragment;
 module.exports.readFragment = readFragment;
 module.exports.writeFragmentData = writeFragmentData;
 module.exports.readFragmentData = readFragmentData;
 module.exports.deleteFragment = deleteFragment;
+module.exports.deleteFragmentData = deleteFragmentData;
