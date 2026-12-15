@@ -31,7 +31,7 @@
         },
         {
           "name": "API_URL",
-          "value": "http://fragments-lb-1811399337.us-east-1.elb.amazonaws.com"
+          "value": "https://fragments-api.rbellamy2.mystudentproject.ca"
         },
         {
           "name": "FRAGMENTS_LOG_LEVEL",
