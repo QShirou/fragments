@@ -1,19 +1,20 @@
 # Fragments Microservice
 
-Fragments is a Node.js/Express microservice for storing and managing small, user-owned pieces of data called **fragments**. It exposes a versioned HTTP REST API so client applications can create, list, retrieve, inspect, and delete fragments. Fragment content is stored as raw bytes, while metadata—such as the fragment ID, owner, content type, size, and timestamps—is stored separately.
+Fragments is a Node.js/Express microservice for storing and managing small, user-owned pieces of data called **fragments**. It exposes a versioned HTTP REST API so client applications can create, list, retrieve, inspect, update, restore, and delete fragments. Fragment content is stored as raw bytes, while metadata—such as the fragment ID, owner, content type, size, timestamps, and version—is stored separately.
 
-The service is built for AWS: Amazon Cognito verifies user JWTs, DynamoDB stores fragment metadata, and Amazon S3 stores fragment data. The application is packaged with Docker and can be run locally with Docker Compose using local AWS-compatible services. The repository also includes a GitHub Actions release workflow that builds and publishes the container image to Amazon ECR for AWS deployment.
+The service is built for AWS: Amazon Cognito verifies user JWTs, DynamoDB stores fragment metadata, and Amazon S3 stores fragment data and archived versions. The application is packaged with Docker and can be run locally with Docker Compose using local AWS-compatible services. The repository also includes a GitHub Actions release workflow that builds and publishes the container image to Amazon ECR for AWS deployment.
 
 ## Features
 
-- Versioned API endpoints under `/v1` with an unauthenticated health check at `/`.
+- Versioned API endpoints under `/v1`, with an unauthenticated health check at `/`.
 - Authenticated, owner-scoped fragment operations. Cognito bearer tokens are used for production authentication; HTTP Basic authentication is available for non-production development and testing.
 - Fragment metadata stored in DynamoDB and original data stored in S3.
-- Supported request content types: `text/plain`, `text/markdown`, `text/html`, `text/csv`, and `application/json`.
-- Content negotiation on fragment retrieval. Markdown can be converted to HTML when requested; otherwise, supported fragment data is returned in its original format. Conversions are generated for the response and do not replace the stored data.
+- Supported text and structured content types: `text/plain`, `text/markdown`, `text/html`, `text/csv`, `application/json`, and `application/yaml`.
+- Supported image formats: `image/png`, `image/jpeg`, `image/webp`, `image/avif`, and `image/gif`.
+- Content negotiation on fragment retrieval. Text and image fragments can be converted to compatible output formats when requested; otherwise, fragment data is returned in its original format. Generated conversions do not replace the stored data.
+- Fragment updates with `PUT`, including validation that the body matches the existing fragment type and is valid for structured or image formats.
+- Automatic version history for successful updates. Previous fragment data can be listed and retrieved, and an older version can be restored as a new current version.
 - Docker image build and local multi-service development setup.
-
-> **Implementation note:** This README describes the functionality currently present in this repository. The current API includes create, list, retrieve, metadata, and delete operations. Image formats and fragment updates described in broader project specifications are not currently implemented here.
 
 ## API at a glance
 
@@ -23,10 +24,16 @@ All `/v1/fragments` endpoints require authentication.
 | --- | --- | --- |
 | `POST` | `/v1/fragments` | Create a fragment by sending its raw data and `Content-Type`. |
 | `GET` | `/v1/fragments` | List the authenticated user's fragment IDs. Use `?expand=1` to include metadata. |
-| `GET` | `/v1/fragments/:id` | Retrieve fragment data. The `Accept` header can request Markdown as HTML. |
+| `GET` | `/v1/fragments/:id` | Retrieve the current fragment data. The `Accept` header can request a supported conversion. |
 | `GET` | `/v1/fragments/:id/metadata` | Retrieve a fragment's metadata. |
-| `DELETE` | `/v1/fragments/:id` | Delete a fragment and its stored data. |
+| `PUT` | `/v1/fragments/:id` | Replace the fragment data with a non-empty body whose `Content-Type` matches the stored fragment type. Successful changes archive the previous data and increment the fragment version. |
+| `DELETE` | `/v1/fragments/:id` | Delete a fragment, its stored data, and its archived versions. |
+| `GET` | `/v1/fragments/:id/versions` | List the current and archived fragment versions. |
+| `GET` | `/v1/fragments/:id/versions/:version` | Retrieve a specific archived or current version's raw data. |
+| `POST` | `/v1/fragments/:id/versions/:version/restore` | Restore an older version by creating a new current version containing that data. |
 | `GET` | `/` | Check service health; no authentication required. |
+
+Fragment bodies are limited to 5 MB. Updates must use the same media type as the original fragment and preserve the existing metadata type. The service keeps up to 10 archived versions by default; set `MAX_FRAGMENT_VERSIONS` to change the configured retention limit.
 
 ## Run locally with Docker Compose
 
@@ -76,7 +83,7 @@ The service integrates with:
 
 - **Amazon Cognito** for bearer-token/JWT verification.
 - **Amazon DynamoDB** for per-user fragment metadata.
-- **Amazon S3** for fragment bytes.
+- **Amazon S3** for fragment bytes and archived versions.
 - **Amazon ECR** as the container image registry used by the GitHub Actions release workflow. The container can be run as an AWS-hosted service, such as on EC2.
 
-AWS resource names and authentication settings are supplied through environment variables; credentials should be provided securely through the deployment environment, not committed to the repository.
+AWS resource names, authentication settings, and `MAX_FRAGMENT_VERSIONS` are supplied through environment variables; credentials should be provided securely through the deployment environment, not committed to the repository.
