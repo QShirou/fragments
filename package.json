@@ -1,6 +1,6 @@
 {
   "name": "fragments",
-  "version": "0.7.4",
+  "version": "0.7.5",
   "description": "BTI545 Redo in Semester 7-BSD",
   "main": "index.js",
   "scripts": {
