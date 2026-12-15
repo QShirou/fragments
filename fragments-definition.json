@@ -31,7 +31,7 @@
         },
         {
           "name": "API_URL",
-          "value": "http://localhost:8080"
+          "value": "http://fragments-lb-1811399337.us-east-1.elb.amazonaws.com"
         },
         {
           "name": "FRAGMENTS_LOG_LEVEL",
@@ -105,18 +105,12 @@
     }
   ],
   "placementConstraints": [],
-  "compatibilities": [
-    "EC2",
-    "MANAGED_INSTANCES",
-    "FARGATE"
-  ],
+  "compatibilities": ["EC2", "MANAGED_INSTANCES", "FARGATE"],
   "runtimePlatform": {
     "cpuArchitecture": "X86_64",
     "operatingSystemFamily": "LINUX"
   },
-  "requiresCompatibilities": [
-    "FARGATE"
-  ],
+  "requiresCompatibilities": ["FARGATE"],
   "cpu": "256",
   "memory": "512",
   "registeredAt": "2026-12-14T07:28:41.926Z",
